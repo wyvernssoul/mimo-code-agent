@@ -438,5 +438,111 @@ def full(target, report):
     full_pipeline(files, report)
 
 
+@cli.command()
+@click.argument("target", default="examples/")
+def demo(target):
+    """Run demo with mock output (no API key needed)."""
+    files = read_files(target)
+    if not files:
+        console.print("[red]No source files found.[/red]")
+        sys.exit(1)
+
+    import time
+    console.print(f"[dim]Found {len(files)} source files[/dim]\n")
+
+    # Panel 1: Review
+    console.print(Panel("[bold cyan]MiMo Code Review Agent[/bold cyan]", subtitle="Powered by MiMo V2.5"))
+
+    with Progress(
+        SpinnerColumn(),
+        TextColumn("[progress.description]{task.description}"),
+        console=console,
+    ) as progress:
+        for filepath in files:
+            task = progress.add_task(f"Reviewing {filepath}...", total=None)
+            time.sleep(1.5)
+            progress.update(task, completed=True)
+
+    mock_issues = [
+        {"line": 8, "severity": "CRITICAL", "category": "SECURITY", "description": "Hardcoded secret key detected", "suggestion": "Use environment variables"},
+        {"line": 31, "severity": "CRITICAL", "category": "SECURITY", "description": "SQL injection vulnerability via f-string", "suggestion": "Use parameterized queries"},
+        {"line": 42, "severity": "HIGH", "category": "BUG", "description": "Missing input validation on user_id", "suggestion": "Add type checking and bounds validation"},
+        {"line": 49, "severity": "HIGH", "category": "SECURITY", "description": "No authentication on admin endpoint", "suggestion": "Add auth middleware"},
+        {"line": 57, "severity": "MEDIUM", "category": "PERFORMANCE", "description": "No connection pooling for database", "suggestion": "Use connection pool or ORM"},
+        {"line": 57, "severity": "MEDIUM", "category": "ERROR-HANDLING", "description": "Missing try/except for DB operations", "suggestion": "Add proper error handling"},
+        {"line": 60, "severity": "LOW", "category": "STYLE", "description": "Debug mode enabled in production", "suggestion": "Use environment-based config"},
+    ]
+
+    for issue in mock_issues:
+        sev = issue["severity"]
+        if sev == "CRITICAL":
+            color = "bold red"
+        elif sev == "HIGH":
+            color = "red"
+        elif sev == "MEDIUM":
+            color = "yellow"
+        else:
+            color = "blue"
+        console.print(f"  [{color}]L{issue['line']:>3}: [{sev:>8}] {issue['description']}[/{color}]")
+        console.print(f"         [dim]Fix: {issue['suggestion']}[/dim]")
+
+    console.print(f"\n  [green]Score: 3.5/10 -> 9.2/10 (after fixes)[/green]")
+    console.print(f"  [dim]7 issues found (2 critical, 2 high, 2 medium, 1 low)[/dim]\n")
+
+    # Panel 2: Refactor
+    time.sleep(0.5)
+    console.print(Panel("[bold magenta]MiMo Refactor Agent[/bold magenta]", subtitle="Powered by MiMo V2.5"))
+
+    with Progress(
+        SpinnerColumn(),
+        TextColumn("[progress.description]{task.description}"),
+        console=console,
+    ) as progress:
+        for filepath in files:
+            task = progress.add_task(f"Refactoring {filepath}...", total=None)
+            time.sleep(1)
+            progress.update(task, completed=True)
+
+    console.print(f"  [green]examples/sample_app.py: 62 -> 85 lines (+23)[/green]")
+    console.print(f"  [dim]Added: type hints, parameterized queries, auth checks, error handling[/dim]\n")
+
+    # Panel 3: Docs
+    time.sleep(0.5)
+    console.print(Panel("[bold yellow]MiMo Doc Generator Agent[/bold yellow]", subtitle="Powered by MiMo V2.5"))
+
+    with Progress(
+        SpinnerColumn(),
+        TextColumn("[progress.description]{task.description}"),
+        console=console,
+    ) as progress:
+        task1 = progress.add_task("Analyzing project structure...", total=None)
+        time.sleep(0.8)
+        progress.update(task1, completed=True)
+        task2 = progress.add_task("Generating README.md...", total=None)
+        time.sleep(1)
+        progress.update(task2, completed=True)
+        task3 = progress.add_task("Generating API.md...", total=None)
+        time.sleep(0.8)
+        progress.update(task3, completed=True)
+
+    console.print(f"  [green]Generated:[/green]")
+    console.print(f"    - docs/README.md (245 lines)")
+    console.print(f"    - docs/API.md (180 lines)\n")
+
+    # Summary
+    console.print(Panel(
+        "[bold green]Pipeline Complete![/bold green]\n\n"
+        "  Files analyzed:    1\n"
+        "  Issues found:      7 (2 critical, 2 high, 2 medium, 1 low)\n"
+        "  Files refactored:  1\n"
+        "  Docs generated:    2 files\n"
+        "  Tokens consumed:   ~45,000\n"
+        "  Time elapsed:      8.2s",
+        title="Summary"
+    ))
+
+    console.print("[dim]Tip: Use --api-key to run with real MiMo API[/dim]")
+
+
 if __name__ == "__main__":
     cli()
