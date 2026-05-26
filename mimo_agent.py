@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """
 MiMo Code Agent - AI-powered code review, refactoring & documentation agent
 Built on Xiaomi MiMo V2.5 Reasoning Model
@@ -6,10 +7,18 @@ Built on Xiaomi MiMo V2.5 Reasoning Model
 
 import os
 import sys
+import io
 import json
 import click
 import requests
 from pathlib import Path
+
+# Fix Windows console encoding
+if sys.platform == "win32":
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
+    os.system("chcp 65001 >nul 2>&1")
+
 from rich.console import Console
 from rich.panel import Panel
 from rich.markdown import Markdown
@@ -328,7 +337,7 @@ def docs_agent(files: dict[str, str], output_dir: str = "docs"):
 # ---------------------------------------------
 def full_pipeline(files: dict[str, str], report_file: str):
     """Run all three agents in sequence."""
-    console.print(Panel("[bold white on blue] MiMo Code Agent — Full Pipeline [/bold white on blue]"))
+    console.print(Panel("[bold white on blue] MiMo Code Agent - Full Pipeline [/bold white on blue]"))
 
     # Step 1: Review
     reviews = review_agent(files)
